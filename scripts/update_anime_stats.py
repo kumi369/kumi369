@@ -128,53 +128,50 @@ def fetch_contribution_stats() -> Stats:
 
 
 def build_svg(stats: Stats) -> str:
-    return f"""<svg width="920" height="310" viewBox="0 0 920 310" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="920" height="310" rx="20" fill="#FFFFFF"/>
-  <rect x="1.5" y="1.5" width="917" height="307" rx="18.5" stroke="#E5E7EB" stroke-width="3"/>
-  <text x="42" y="58" fill="#111827" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700">GitHub Stats</text>
-  <text x="42" y="86" fill="#64748B" font-family="Segoe UI, Arial, sans-serif" font-size="15">anime mode - auto-updating</text>
-
-  <rect x="38" y="118" width="380" height="42" rx="14" fill="#F8FAFC"/>
-  <text x="58" y="145" fill="#334155" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600">Total Stars</text>
-  <text x="380" y="145" text-anchor="end" fill="#0F172A" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800">{stats.total_stars}</text>
-
-  <rect x="38" y="170" width="380" height="42" rx="14" fill="#F8FAFC"/>
-  <text x="58" y="197" fill="#334155" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600">{stats.year_label} Commits</text>
-  <text x="380" y="197" text-anchor="end" fill="#0F172A" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800">{stats.year_commits}</text>
-
-  <rect x="38" y="222" width="380" height="42" rx="14" fill="#F8FAFC"/>
-  <text x="58" y="249" fill="#334155" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600">Total PRs</text>
-  <text x="380" y="249" text-anchor="end" fill="#0F172A" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800">{stats.total_prs}</text>
-
-  <rect x="450" y="118" width="180" height="65" rx="18" fill="#EEF2FF"/>
-  <text x="470" y="145" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600">Issues</text>
-  <text x="470" y="166" fill="#1E293B" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800">{stats.total_issues}</text>
-
-  <rect x="450" y="198" width="180" height="65" rx="18" fill="#ECFEFF"/>
-  <text x="470" y="225" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600">Contributed</text>
-  <text x="470" y="244" fill="#1E293B" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800">{stats.contributed_repos}</text>
-
-  <g transform="translate(670 78)">
+    font = 'font-family="Segoe UI, Helvetica, Arial, sans-serif"'
+    tiles = [
+        (stats.year_commits, f"commits in {stats.year_label}"),
+        (stats.contributed_repos, "repos worked on"),
+        (stats.total_stars, "stars earned"),
+    ]
+    cells = "".join(
+        f'''<text x="{48 + i * 200}" y="172" fill="#FFFFFF" {font} font-size="72" font-weight="800">{value}</text>
+  <text x="{50 + i * 200}" y="206" fill="#A5D3C3" {font} font-size="20">{label}</text>'''
+        for i, (value, label) in enumerate(tiles)
+    )
+    return f"""<svg width="920" height="280" viewBox="0 0 920 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
+  <title>GitHub activity</title>
+  <style>
+    .bob {{ animation: bob 3s ease-in-out infinite alternate }}
+    .eye {{ transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite }}
+    .arm {{ transform-origin: 142px 152px; animation: wave 1.1s ease-in-out infinite alternate }}
+    @keyframes bob {{ to {{ transform: translateY(-7px) }} }}
+    @keyframes blink {{ 0%, 93%, 100% {{ transform: scaleY(1) }} 96% {{ transform: scaleY(.1) }} }}
+    @keyframes wave {{ from {{ transform: rotate(-10deg) }} to {{ transform: rotate(12deg) }} }}
+    @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important }} }}
+  </style>
+  <clipPath id="c"><rect width="920" height="280" rx="14"/></clipPath>
+  <g clip-path="url(#c)">
+  <rect width="920" height="280" fill="#06332D"/>
+  <circle cx="782" cy="300" r="190" fill="#0C5546"/>
+  <text x="48" y="66" fill="#F3B61F" {font} font-size="26" font-weight="700">Still building</text>
+  {cells}
+  <g transform="translate(670 40)"><g class="bob">
     <path d="M62 14L90 34L78 0L62 14Z" fill="#5B7CFA"/>
     <path d="M162 14L134 34L146 0L162 14Z" fill="#5B7CFA"/>
-    <ellipse cx="112" cy="76" rx="56" ry="58" fill="#D9E6FF"/>
-    <path d="M68 76C68 44 88 20 112 20C136 20 156 44 156 76V114H68V76Z" fill="#7AA2FF"/>
-    <path d="M86 116C86 144 98 164 112 164C126 164 138 144 138 116H86Z" fill="#F8D4D8"/>
-    <ellipse cx="94" cy="78" rx="6" ry="10" fill="#1E293B"/>
-    <ellipse cx="130" cy="78" rx="6" ry="10" fill="#1E293B"/>
-    <path d="M106 96C110 100 114 100 118 96" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="82" cy="94" r="7" fill="#F9A8D4" fill-opacity="0.7"/>
-    <circle cx="142" cy="94" r="7" fill="#F9A8D4" fill-opacity="0.7"/>
-    <rect x="72" y="168" width="80" height="58" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
-    <text x="112" y="202" text-anchor="middle" fill="#0F172A" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="800">{stats.year_commits}</text>
-    <path d="M94 132L80 182" stroke="#7AA2FF" stroke-width="10" stroke-linecap="round"/>
-    <path d="M130 132L144 182" stroke="#7AA2FF" stroke-width="10" stroke-linecap="round"/>
-    <path d="M88 226L76 274" stroke="#7AA2FF" stroke-width="12" stroke-linecap="round"/>
-    <path d="M136 226L148 274" stroke="#7AA2FF" stroke-width="12" stroke-linecap="round"/>
-    <path d="M72 276H92" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/>
-    <path d="M132 276H152" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/>
+    <path d="M78 150C78 138 94 132 112 132C130 132 146 138 146 150L156 260H68L78 150Z" fill="#F3B61F"/>
+    <path d="M84 146L64 206" stroke="#7AA2FF" stroke-width="12" stroke-linecap="round"/>
+    <g class="arm"><path d="M142 152L194 112" stroke="#7AA2FF" stroke-width="12" stroke-linecap="round"/><circle cx="198" cy="108" r="10" fill="#F8D4D8"/></g>
+    <path d="M56 78C56 42 82 18 112 18C142 18 168 42 168 78V122H56V78Z" fill="#7AA2FF"/>
+    <path d="M70 84C84 80 96 72 102 60C114 76 134 82 154 84V104C154 130 134 142 112 142C90 142 70 130 70 104V84Z" fill="#F8D4D8"/>
+    <ellipse class="eye" cx="93" cy="102" rx="6" ry="10" fill="#1E293B"/>
+    <ellipse class="eye" cx="131" cy="102" rx="6" ry="10" fill="#1E293B"/>
+    <path d="M106 120C110 124 114 124 118 120" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="82" cy="118" r="7" fill="#F17FA6" fill-opacity="0.6"/>
+    <circle cx="142" cy="118" r="7" fill="#F17FA6" fill-opacity="0.6"/>
+  </g></g>
+  <text x="50" y="250" fill="#7FB5A4" {font} font-size="15">Updated {stats.updated_label}</text>
   </g>
-  <text x="42" y="286" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="13">Last updated: {stats.updated_label}</text>
 </svg>
 """
 
